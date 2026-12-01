@@ -9,6 +9,7 @@ namespace VogueControl.Tests
         {
             Console.WriteLine("VogueControl tests");
             MathTests.Run();
+            CameraTests.Run();
             if (Assert.Failures == 0)
             {
                 Console.WriteLine("All tests passed.");
