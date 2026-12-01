@@ -8,7 +8,14 @@ namespace VogueControl.Tests
         private static int Main(string[] args)
         {
             Console.WriteLine("VogueControl tests");
-            return 0;
+            MathTests.Run();
+            if (Assert.Failures == 0)
+            {
+                Console.WriteLine("All tests passed.");
+                return 0;
+            }
+            Console.Error.WriteLine(Assert.Failures + " failure(s).");
+            return 1;
         }
     }
 }
