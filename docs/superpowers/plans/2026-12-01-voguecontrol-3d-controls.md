@@ -586,7 +586,7 @@ namespace VogueControl.Tests
 
             cam.Yaw = 0f;
             cam.Pitch = 30f;
-            cam.GetWorldRay(new Point(200, 150), 400, 300, out Vec3 origin, out Vec3 dir);
+            cam.GetWorldRay(200, 150, 400, 300, out Vec3 origin, out Vec3 dir);
             Assert.Near(0f, dir.X, 1e-3f, "center ray.x");
             Assert.True(dir.Z < 0f, "center ray points into scene");
         }
