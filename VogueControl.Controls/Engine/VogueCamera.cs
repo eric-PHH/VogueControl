@@ -1,5 +1,4 @@
 using System;
-using System.Drawing;
 
 namespace VogueControl
 {
@@ -158,11 +157,6 @@ namespace VogueControl
             screenY = (1f - ny) * 0.5f * height;
             depth = nz;
             return true;
-        }
-
-        public void GetWorldRay(Point pixel, int width, int height, out Vec3 origin, out Vec3 direction)
-        {
-            GetWorldRay(pixel.X, pixel.Y, width, height, out origin, out direction);
         }
 
         public void GetWorldRay(int pixelX, int pixelY, int width, int height, out Vec3 origin, out Vec3 direction)
