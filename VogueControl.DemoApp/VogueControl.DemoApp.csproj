@@ -6,6 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>VogueControl.DemoApp</AssemblyName>
     <RootNamespace>VogueControl.DemoApp</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../VogueControl.Controls/VogueControl.Controls.csproj" />

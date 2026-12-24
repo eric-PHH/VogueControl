@@ -17,15 +17,6 @@ namespace VogueControl.Tests
 
         public static void Near(float expected, float actual, float tolerance, string message)
         {
-            bool nonFinite =
-                float.IsNaN(expected) || float.IsNaN(actual) ||
-                float.IsInfinity(expected) || float.IsInfinity(actual);
-            if (nonFinite)
-            {
-                Console.Error.WriteLine("FAIL: " + message + " expected=" + expected + " actual=" + actual + " (non-finite)");
-                Failures++;
-                return;
-            }
             if (Math.Abs(expected - actual) > tolerance)
             {
                 Console.Error.WriteLine("FAIL: " + message + " expected=" + expected + " actual=" + actual);

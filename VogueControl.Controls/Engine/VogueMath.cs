@@ -75,6 +75,11 @@ namespace VogueControl
             return m;
         }
 
+        public static Mat4 Translation(Vec3 offset)
+        {
+            return Translation(offset.X, offset.Y, offset.Z);
+        }
+
         public static Mat4 Scale(float x, float y, float z)
         {
             Mat4 m = new Mat4();

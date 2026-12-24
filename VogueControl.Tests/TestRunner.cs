@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 
 namespace VogueControl.Tests
 {
@@ -10,13 +11,26 @@ namespace VogueControl.Tests
             Console.WriteLine("VogueControl tests");
             MathTests.Run();
             CameraTests.Run();
-            if (Assert.Failures == 0)
+            MeshTests.Run();
+            RendererTests.Run();
+            ControlTests.Run();
+            ChartDataTests.Run();
+            ChartRenderTests.Run();
+            PieDataTests.Run();
+            PieRenderTests.Run();
+
+            if (Assert.Failures > 0)
             {
-                Console.WriteLine("All tests passed.");
-                return 0;
+                Console.Error.WriteLine(Assert.Failures + " test(s) failed.");
+                return 1;
             }
-            Console.Error.WriteLine(Assert.Failures + " failure(s).");
-            return 1;
+
+            Console.WriteLine("All tests passed.");
+            if (args.Length > 0 && args[0] == "--samples")
+            {
+                RenderSamples.Run(Path.Combine(Directory.GetCurrentDirectory(), "tests", "out"));
+            }
+            return 0;
         }
     }
 }

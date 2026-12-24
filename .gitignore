@@ -3,4 +3,6 @@ obj/
 .vs/
 *.user
 *.suo
-tests/out/*.png
+*.log
+tests/out/
+.extract/
