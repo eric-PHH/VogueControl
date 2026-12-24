@@ -222,4 +222,6 @@ VogueControl/
 
 ## 许可证
 
-待定（建议 MIT）。在选定并加入 `LICENSE` 文件之前，本仓库默认保留所有权利。
+[MIT](LICENSE) © 2026 Eric Peng (彭輝輝)
+
+这是一个面向 .NET Framework 4.7.2 的 WinForms 3D 控件库，欢迎 Issue 与 PR。
