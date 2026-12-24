@@ -11,6 +11,7 @@ namespace VogueControl.DemoApp
     {
         private readonly VogueChart3D _chart = new VogueChart3D();
         private readonly VoguePie3D _pie = new VoguePie3D();
+        private readonly VogueHeatmap3D _heatmap = new VogueHeatmap3D();
         private readonly List<Button> _navButtons = new List<Button>();
         private readonly VogueTheme _theme = new VogueTheme();
         private Panel _stage;
@@ -62,6 +63,17 @@ namespace VogueControl.DemoApp
             _pie.HoverGrow = true;
             _pie.Visible = false;
 
+            _heatmap.Dock = DockStyle.Fill;
+            _heatmap.ShowGrid = false;
+            _heatmap.ShowColorbar = true;
+            _heatmap.XAxisTitle = "TIME (s)";
+            _heatmap.YAxisTitle = "FREQ (kHz)";
+            _heatmap.ColorbarTitle = "dB";
+            _heatmap.ValueMin = -80f;
+            _heatmap.ValueMax = -10f;
+            _heatmap.Visible = false;
+
+            _stage.Controls.Add(_heatmap);
             _stage.Controls.Add(_pie);
             _stage.Controls.Add(_chart);
             content.Controls.Add(_stage);
@@ -114,6 +126,7 @@ namespace VogueControl.DemoApp
             AddNav(nav, "SCATTER", "scatter");
             AddNav(nav, "PIE", "pie");
             AddNav(nav, "DONUT", "donut");
+            AddNav(nav, "HEATMAP", "heatmap");
 
             Label footer = new Label
             {
@@ -231,8 +244,17 @@ namespace VogueControl.DemoApp
             _modeLabel.Text = mode.ToUpperInvariant();
 
             bool pieMode = mode == "pie" || mode == "donut";
+            bool heatMode = mode == "heatmap";
             _pie.Visible = pieMode;
-            _chart.Visible = !pieMode;
+            _heatmap.Visible = heatMode;
+            _chart.Visible = !pieMode && !heatMode;
+
+            if (heatMode)
+            {
+                EnsureHeatmapData();
+                _heatmap.RefreshData();
+                return;
+            }
 
             if (pieMode)
             {
@@ -384,5 +406,35 @@ namespace VogueControl.DemoApp
                 });
             }
         }
+
+        private void EnsureHeatmapData()
+        {
+            if (_heatmap.Values != null && _heatmap.Values.Length > 0)
+            {
+                return;
+            }
+
+            // 合成一段“时频图”：低频更强、两处共振峰 + 一条随时间的扫频音
+            int rows = 120;
+            int cols = 160;
+            float[,] values = new float[rows, cols];
+            for (int r = 0; r < rows; r++)
+            {
+                float f = r / (float)(rows - 1) * 8f;
+                for (int c = 0; c < cols; c++)
+                {
+                    float t = c / (float)(cols - 1) * 6f;
+                    float peak1 = (float)Math.Exp(-Math.Pow((f - 1.4f) / 0.5f, 2.0));
+                    float peak2 = (float)Math.Exp(-Math.Pow((f - 4.6f) / 0.8f, 2.0));
+                    float noise = (float)(Math.Sin(t * 7.3f + f * 2.1f) * 0.5 + Math.Sin(t * 21.7f + f * 5.3f) * 0.3);
+                    float tone = (float)Math.Exp(-Math.Pow((f - (0.8f + t * 0.55f)) / 0.22f, 2.0)) * (1f - t / 7f);
+                    float db = -78f + 40f * peak1 + 34f * peak2 + 26f * tone + 4f * noise - 6f * f;
+                    values[r, c] = Math.Max(-80f, Math.Min(-10f, db));
+                }
+            }
+            _heatmap.SetData(values, 0f, 6f, 0f, 8f);
+        }
     }
 }
+
+

@@ -188,6 +188,72 @@ namespace VogueControl
             };
         }
 
+        /// <summary>
+        /// 构建平铺在 z = 0 平面上的热图网格，颜色按 <paramref name="map"/> 逐顶点取色，
+        /// 因而相邻单元之间是平滑渐变；NaN 视作最小值。
+        /// </summary>
+        public static VogueMesh BuildHeatmap(
+            float[,] values, float xMin, float xMax, float yMin, float yMax,
+            VogueColorMap map, float valueMin, float valueMax)
+        {
+            if (values == null || map == null)
+            {
+                return new VogueMesh();
+            }
+            int rows = values.GetLength(0);
+            int cols = values.GetLength(1);
+            if (rows < 2 || cols < 2)
+            {
+                return new VogueMesh();
+            }
+
+            float span = valueMax - valueMin;
+            if (!IsFinite(span) || Math.Abs(span) < 1e-9f)
+            {
+                span = 1f;
+            }
+
+            MeshBuilder b = new MeshBuilder();
+            for (int r = 0; r < rows - 1; r++)
+            {
+                float y0 = yMin + (yMax - yMin) * r / (rows - 1);
+                float y1 = yMin + (yMax - yMin) * (r + 1) / (rows - 1);
+                for (int c = 0; c < cols - 1; c++)
+                {
+                    float x0 = xMin + (xMax - xMin) * c / (cols - 1);
+                    float x1 = xMin + (xMax - xMin) * (c + 1) / (cols - 1);
+
+                    int c00 = map.SampleArgb(Normalize(values[r, c], valueMin, span));
+                    int c10 = map.SampleArgb(Normalize(values[r, c + 1], valueMin, span));
+                    int c11 = map.SampleArgb(Normalize(values[r + 1, c + 1], valueMin, span));
+                    int c01 = map.SampleArgb(Normalize(values[r + 1, c], valueMin, span));
+
+                    // 数据平面：z = 0（世界坐标里即地面），y 取反以保持右手系与其它控件一致。
+                    b.Quad(
+                        new Vec3(x0, 0f, -y0),
+                        new Vec3(x1, 0f, -y0),
+                        new Vec3(x1, 0f, -y1),
+                        new Vec3(x0, 0f, -y1),
+                        Vec3.UnitY,
+                        c00, c10, c11, c01);
+                }
+            }
+
+            return b.Build();
+        }
+
+        private static float Normalize(float value, float valueMin, float span)
+        {
+            if (!IsFinite(value))
+            {
+                return 0f;
+            }
+            float t = (value - valueMin) / span;
+            if (t < 0f) t = 0f;
+            if (t > 1f) t = 1f;
+            return t;
+        }
+
         public static VogueMesh BuildDisc(
             float innerRadius, float outerRadius,
             float topZ, float bottomZ,
@@ -337,6 +403,21 @@ namespace VogueControl
             Add(b, normal, color);
             Add(c, normal, color);
             Add(d, normal, color);
+            _indices.Add(start);
+            _indices.Add(start + 1);
+            _indices.Add(start + 2);
+            _indices.Add(start);
+            _indices.Add(start + 2);
+            _indices.Add(start + 3);
+        }
+
+        public void Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 normal, int colorA, int colorB, int colorC, int colorD)
+        {
+            int start = _positions.Count;
+            Add(a, normal, colorA);
+            Add(b, normal, colorB);
+            Add(c, normal, colorC);
+            Add(d, normal, colorD);
             _indices.Add(start);
             _indices.Add(start + 1);
             _indices.Add(start + 2);

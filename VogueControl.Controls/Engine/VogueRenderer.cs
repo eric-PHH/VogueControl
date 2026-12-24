@@ -243,22 +243,30 @@ namespace VogueControl
             Vec3 tint = ColorToVec(meshColor == 0 ? unchecked((int)0xFFFFFFFF) : meshColor);
             baseColor = new Vec3(baseColor.X * tint.X, baseColor.Y * tint.Y, baseColor.Z * tint.Z);
 
-            float ndl = Math.Max(0f, Vec3.Dot(normal, -light));
-            Vec3 ambient = scene.AmbientColor * scene.AmbientIntensity;
-            Vec3 diffuse = scene.LightColor * (ndl * scene.LightIntensity);
-            Vec3 lit = new Vec3(
-                baseColor.X * (ambient.X + diffuse.X),
-                baseColor.Y * (ambient.Y + diffuse.Y),
-                baseColor.Z * (ambient.Z + diffuse.Z));
-
-            float rim = (float)Math.Pow(1f - Math.Max(0f, Vec3.Dot(normal, toCamera)), 2f);
-            lit = lit + scene.RimColor * (rim * scene.RimIntensity);
-
-            if (material.Specular > 0f)
+            Vec3 lit;
+            if (material.Unlit)
             {
-                Vec3 halfVector = (toCamera + (-light)).Normalize();
-                float spec = (float)Math.Pow(Math.Max(0f, Vec3.Dot(normal, halfVector)), Math.Max(1f, material.Shininess));
-                lit = lit + new Vec3(spec * material.Specular, spec * material.Specular, spec * material.Specular);
+                lit = baseColor;
+            }
+            else
+            {
+                float ndl = Math.Max(0f, Vec3.Dot(normal, -light));
+                Vec3 ambient = scene.AmbientColor * scene.AmbientIntensity;
+                Vec3 diffuse = scene.LightColor * (ndl * scene.LightIntensity);
+                lit = new Vec3(
+                    baseColor.X * (ambient.X + diffuse.X),
+                    baseColor.Y * (ambient.Y + diffuse.Y),
+                    baseColor.Z * (ambient.Z + diffuse.Z));
+
+                float rim = (float)Math.Pow(1f - Math.Max(0f, Vec3.Dot(normal, toCamera)), 2f);
+                lit = lit + scene.RimColor * (rim * scene.RimIntensity);
+
+                if (material.Specular > 0f)
+                {
+                    Vec3 halfVector = (toCamera + (-light)).Normalize();
+                    float spec = (float)Math.Pow(Math.Max(0f, Vec3.Dot(normal, halfVector)), Math.Max(1f, material.Shininess));
+                    lit = lit + new Vec3(spec * material.Specular, spec * material.Specular, spec * material.Specular);
+                }
             }
 
             float distance = (worldPosition - cameraPosition).Length();

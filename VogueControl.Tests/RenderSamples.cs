@@ -57,7 +57,44 @@ namespace VogueControl.Tests
                 Save(pie.RenderToBitmap(900, 600), outputDirectory, "06-pie-donut-hover.png");
             }
 
+            using (VogueHeatmap3D heatmap = new VogueHeatmap3D())
+            {
+                float[,] values = BuildSpectrogram();
+                heatmap.SetData(values, 0f, 6f, 0f, 8f);
+                heatmap.ShowGrid = false;
+                heatmap.XAxisTitle = "Time (s)";
+                heatmap.YAxisTitle = "Frequency (kHz)";
+                heatmap.ColorbarTitle = "dB";
+                heatmap.ValueMin = -80f;
+                heatmap.ValueMax = -10f;
+                heatmap.RefreshData();
+                Save(heatmap.RenderToBitmap(900, 600), outputDirectory, "07-heatmap.png");
+            }
+
             Console.WriteLine("Samples written to " + outputDirectory);
+        }
+
+        private static float[,] BuildSpectrogram()
+        {
+            // 合成一段“频谱”：低频更强、两处共振峰 + 随时间的衰减
+            int rows = 120;
+            int cols = 160;
+            float[,] values = new float[rows, cols];
+            for (int r = 0; r < rows; r++)
+            {
+                float f = r / (float)(rows - 1) * 8f;
+                for (int c = 0; c < cols; c++)
+                {
+                    float t = c / (float)(cols - 1) * 6f;
+                    float peak1 = (float)Math.Exp(-Math.Pow((f - 1.4f) / 0.5f, 2.0));
+                    float peak2 = (float)Math.Exp(-Math.Pow((f - 4.6f) / 0.8f, 2.0));
+                    float noise = (float)(Math.Sin(t * 7.3f + f * 2.1f) * 0.5 + Math.Sin(t * 21.7f + f * 5.3f) * 0.3);
+                    float tone = (float)Math.Exp(-Math.Pow((f - (0.8f + t * 0.55f)) / 0.22f, 2.0)) * (1f - t / 7f);
+                    float db = -78f + 40f * peak1 + 34f * peak2 + 26f * tone + 4f * noise - 6f * f;
+                    values[r, c] = db;
+                }
+            }
+            return values;
         }
 
         private static void Save(Bitmap bitmap, string directory, string name)
@@ -184,3 +221,4 @@ namespace VogueControl.Tests
         }
     }
 }
+

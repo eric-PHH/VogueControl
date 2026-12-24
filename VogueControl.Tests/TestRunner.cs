@@ -18,6 +18,9 @@ namespace VogueControl.Tests
             ChartRenderTests.Run();
             PieDataTests.Run();
             PieRenderTests.Run();
+            HeatmapDataTests.Run();
+            HeatmapRenderTests.Run();
+            DesignerMetadataTests.Run();
 
             if (Assert.Failures > 0)
             {

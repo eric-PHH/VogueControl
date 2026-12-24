@@ -9,6 +9,7 @@
 - **真 3D 渲染**：透视投影、近平面裁剪、背面剔除、逐像素 Z 测试、Gouraud 光照、深度雾、透明排序。
 - **`VogueChart3D`**：曲面 / 折线 / 柱状 / 散点四种模式，自动量程与自动取景，坐标轴、网格、图例、悬停提示。
 - **`VoguePie3D`**：饼图 / 环形图，悬停外扩动画、切片标签、射线拾取、高亮提示框。
+- **`VogueHeatmap3D`**：平铺 3D 热图，适合频谱图 / 时频瀑布 / 相关性矩阵，内置色带（黑金 / Viridis / Inferno / Ice）、色条、单元格悬停读数与超量抽稀。
 - **黑金主题**：`VogueTheme` 集中管理背景、网格、文本、强调色与系列调色板，可在设计器中整体替换。
 - **自适应超采样**：内部缓冲为控件尺寸的 1.0–2.0 倍，按帧耗时自动降级 / 恢复，低配机器不卡、高分屏不糊。
 - **离屏渲染**：`RenderToBitmap(width, height)` 无需窗口即可出图，适合单元测试、报表和缩略图。
@@ -20,6 +21,10 @@
 | 曲面 | 柱状 | 饼图 |
 | --- | --- | --- |
 | ![曲面](docs/images/chart-surface.png) | ![柱状](docs/images/chart-bar.png) | ![饼图](docs/images/pie.png) |
+
+| 3D 热图（时频图） |
+| --- |
+| ![热图](docs/images/chart-heatmap.png) |
 
 ## 系统要求
 
@@ -114,7 +119,30 @@ pie.Slices.Add(new VogueSlice { Label = "Beauty", Value = 14f });
 pie.Slices.Add(new VogueSlice { Label = "Jewelry", Value = 8f, Exploded = true });
 ```
 
-### 6. 离屏出图
+### 6. 3D 热图（时频图）
+
+```csharp
+var heatmap = new VogueHeatmap3D
+{
+    Dock = DockStyle.Fill,
+    XAxisTitle = "TIME (s)",
+    YAxisTitle = "FREQ (kHz)",
+    ColorbarTitle = "dB",
+    ValueMin = -80f,
+    ValueMax = -10f,
+    Palette = VogueHeatmapPalette.BlackGold,   // 或 Viridis / Inferno / Ice
+    ShowGrid = false,
+};
+
+// 行沿 Y（频率），列沿 X（时间）
+float[,] db = new float[120, 160];
+heatmap.SetData(db, 0f, 6f, 0f, 8f);   // xMin, xMax, yMin, yMax
+heatmap.RefreshData();
+```
+
+`SetData` 之后控件自动量程、自动取景；`ValueMin` / `ValueMax` 留空则按数据最小 / 最大值。数据超过 `MaxCells`（默认 96）时按块平均抽稀，保证帧率。悬停拾取返回 `VogueHeatmapHit`（行、列、X、Y、数值）。
+
+### 7. 离屏出图
 
 ```csharp
 using (Bitmap bmp = chart.RenderToBitmap(1600, 900))
@@ -154,6 +182,8 @@ using (Bitmap bmp = chart.RenderToBitmap(1600, 900))
 
 `VoguePie3D` 额外提供 `Slices`、`DonutMode`、`InnerRadiusRatio`、`Thickness`、`ShowLabels`、`HoverGrow`、`StartAngle`。
 
+`VogueHeatmap3D` 额外提供 `Values`（或 `SetData`）、`XMin` / `XMax` / `YMin` / `YMax`、`ValueMin` / `ValueMax`、`Palette` / `ColorMap`、`XAxisTitle` / `YAxisTitle` / `ColorbarTitle`、`ShowGrid`、`ShowColorbar`、`ShowTooltip`、`GridPlaneCount`、`MaxCells`。`VogueColorMap` 可自定义任意停靠色色带：`new VogueColorMap("Mine", Color.Black, Color.Gold)`。
+
 ## 主题定制
 
 `VogueTheme` 是一组公开字段，构造后整体替换即可：
@@ -185,10 +215,10 @@ chart.Theme = theme;
 ```powershell
 dotnet build VogueControl.sln
 .\VogueControl.Tests\bin\Debug\net472\VogueControl.Tests.exe            # 单元测试，失败返回 1
-.\VogueControl.Tests\bin\Debug\net472\VogueControl.Tests.exe --samples   # 额外输出 6 张样张到 tests/out
+.\VogueControl.Tests\bin\Debug\net472\VogueControl.Tests.exe --samples   # 额外输出 7 张样张到 tests/out
 ```
 
-测试覆盖数学库、相机投影、网格生成、渲染器像素输出、控件拾取、图表 / 饼图数据层、设计器元数据。
+测试覆盖数学库、相机投影、网格生成、渲染器像素输出、控件拾取、图表 / 饼图 / 热图数据层、设计器元数据。
 
 ## 目录
 
@@ -199,7 +229,9 @@ VogueControl/
 │  ├─ VogueTheme.cs
 │  ├─ Vogue3DControl.cs
 │  ├─ VogueChart3D.cs / .Render.cs / .Overlay.cs
-│  └─ VoguePie3D.cs / .Render.cs
+│  ├─ VoguePie3D.cs / .Render.cs
+│  ├─ VogueHeatmap3D.cs / .Render.cs / .Overlay.cs
+│  └─ VogueColorMap.cs
 ├─ VogueControl.DemoApp/      # 黑金 Showroom（app.manifest 声明 PerMonitorV2）
 ├─ VogueControl.Tests/        # 控制台测试 + 离屏出图
 ├─ docs/images/               # README 截图
@@ -209,7 +241,7 @@ VogueControl/
 
 ## 已知限制
 
-- 仅 Windows + .NET Framework；GDI+ 为软件光栅化，单帧数十万三角形会明显掉帧，建议曲面网格不超过 128×128。
+- 仅 Windows + .NET Framework；GDI+ 为软件光栅化，单帧数十万三角形会明显掉帧，建议曲面网格不超过 128×128，热图超过 `MaxCells` 会自动抽稀。
 - 文字标签为屏幕空间排版，极端相机角度下会按避让规则隐藏个别刻度，避免压字。
 - 半透明物体按对象排序，不做逐像素混合。
 - 无坐标轴缩放 / 平移控件，交互限于旋转、缩放、平移视角。
@@ -225,3 +257,4 @@ VogueControl/
 [MIT](LICENSE) © 2026 Eric Peng (彭輝輝)
 
 这是一个面向 .NET Framework 4.7.2 的 WinForms 3D 控件库，欢迎 Issue 与 PR。
+

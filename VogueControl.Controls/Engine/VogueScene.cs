@@ -42,6 +42,9 @@ namespace VogueControl
         public float Shininess = 24f;
         public float Opacity = 1f;
         public bool DoubleSided;
+
+        /// <summary>为 true 时跳过光照与高光，只保留顶点色与雾，适合热图、贴图面等需要颜色保真的对象。</summary>
+        public bool Unlit;
     }
 
     public struct VogueLine3D
